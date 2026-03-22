@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Simplified Cardano-style logo mark -->
+  <circle cx="32" cy="32" r="30" fill="#0057ff" opacity="0.15"/>
+  <circle cx="32" cy="32" r="12" fill="#0057ff"/>
+  <!-- Outer dots -->
+  <circle cx="32" cy="8"  r="4" fill="#4d8bff"/>
+  <circle cx="32" cy="56" r="4" fill="#4d8bff"/>
+  <circle cx="8"  cy="32" r="4" fill="#4d8bff"/>
+  <circle cx="56" cy="32" r="4" fill="#4d8bff"/>
+  <!-- Diagonal dots -->
+  <circle cx="14" cy="14" r="3" fill="#4d8bff" opacity="0.8"/>
+  <circle cx="50" cy="14" r="3" fill="#4d8bff" opacity="0.8"/>
+  <circle cx="14" cy="50" r="3" fill="#4d8bff" opacity="0.8"/>
+  <circle cx="50" cy="50" r="3" fill="#4d8bff" opacity="0.8"/>
+</svg>

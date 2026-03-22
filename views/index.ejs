@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADA Cardano — Live Price & Analysis</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ── Header ────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="logo">
+        <img src="/img/ada-logo.svg" alt="ADA logo" class="logo-img" />
+        <span class="logo-text">Cardano <span class="accent">ADA</span> Tracker</span>
+      </div>
+      <div class="last-updated">
+        Last updated: <span id="lastUpdated"><%= lastUpdated %></span>
+        <span class="refresh-badge">● LIVE</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Price cards ───────────────────────────────────────── -->
+  <section class="hero">
+    <div class="container">
+      <div class="cards-grid">
+
+        <!-- ADA/USD — primary -->
+        <div class="card card-primary">
+          <div class="card-label">ADA / USD</div>
+          <div class="card-price" id="priceUsd">
+            $<%= price.usd.toFixed(4) %>
+          </div>
+          <div class="card-change <%= price.usd_24h_change >= 0 ? 'positive' : 'negative' %>" id="change24h">
+            <%= price.usd_24h_change >= 0 ? "▲" : "▼" %>
+            <%= Math.abs(price.usd_24h_change).toFixed(2) %>% (24h)
+          </div>
+        </div>
+
+        <!-- ADA/BTC -->
+        <div class="card">
+          <div class="card-label">ADA / BTC</div>
+          <div class="card-price" id="priceBtc">
+            ₿ <%= price.btc.toFixed(8) %>
+          </div>
+          <div class="card-change <%= price.btc_24h_change >= 0 ? 'positive' : 'negative' %>">
+            <%= price.btc_24h_change >= 0 ? "▲" : "▼" %>
+            <%= Math.abs(price.btc_24h_change).toFixed(2) %>% (24h)
+          </div>
+        </div>
+
+        <!-- ADA/ETH -->
+        <div class="card">
+          <div class="card-label">ADA / ETH</div>
+          <div class="card-price" id="priceEth">
+            Ξ <%= price.eth.toFixed(6) %>
+          </div>
+          <div class="card-change <%= price.eth_24h_change >= 0 ? 'positive' : 'negative' %>">
+            <%= price.eth_24h_change >= 0 ? "▲" : "▼" %>
+            <%= Math.abs(price.eth_24h_change).toFixed(2) %>% (24h)
+          </div>
+        </div>
+
+        <!-- 24h Stats -->
+        <div class="card">
+          <div class="card-label">24h Statistics</div>
+          <div class="stats-grid">
+            <div class="stat">
+              <span class="stat-label">Volume (USD)</span>
+              <span class="stat-val" id="vol24h">
+                $<%= (price.usd_24h_vol / 1_000_000).toFixed(1) %>M
+              </span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">BTC Vol</span>
+              <span class="stat-val">
+                ₿ <%= price.btc_24h_vol.toLocaleString(undefined, {maximumFractionDigits:0}) %>
+              </span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">USD Change</span>
+              <span class="stat-val <%= price.usd_24h_change >= 0 ? 'text-green' : 'text-red' %>">
+                <%= price.usd_24h_change >= 0 ? "+" : "" %><%= price.usd_24h_change.toFixed(2) %>%
+              </span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">BTC Change</span>
+              <span class="stat-val <%= price.btc_24h_change >= 0 ? 'text-green' : 'text-red' %>">
+                <%= price.btc_24h_change >= 0 ? "+" : "" %><%= price.btc_24h_change.toFixed(2) %>%
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 24h Price History ─────────────────────────────────── -->
+  <section class="charts-section">
+    <div class="container">
+      <h2 class="section-title">24h Price History — ADA/USD</h2>
+      <p class="section-sub">Hourly prices over the last 24 hours from CoinGecko.</p>
+      <div class="chart-card full-width">
+        <canvas id="historyChart" height="130"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Order Book Charts ─────────────────────────────────── -->
+  <section class="charts-section alt-bg">
+    <div class="container">
+      <h2 class="section-title">Market Depth — ADA/USD Order Book</h2>
+      <p class="section-sub">Current buy (bid) and sell (ask) orders from Blockchain.com Exchange.</p>
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3>Cumulative Depth Chart</h3>
+          <canvas id="depthChart" height="220"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Order Volume at Each Price Level</h3>
+          <canvas id="volumeChart" height="220"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Order Book Table ──────────────────────────────────── -->
+  <section class="orderbook-section">
+    <div class="container">
+      <h2 class="section-title">Live Order Book — ADA/USD</h2>
+      <div class="ob-grid">
+
+        <div class="ob-side">
+          <h3 class="ob-title bids-title">Bids (Buy Orders)</h3>
+          <table class="ob-table">
+            <thead><tr><th>Price (USD)</th><th>Quantity (ADA)</th><th>Total (USD)</th></tr></thead>
+            <tbody>
+              <% orderBook.bids.forEach(bid => { %>
+                <tr class="bid-row">
+                  <td class="bid-price">$<%= parseFloat(bid.px).toFixed(4) %></td>
+                  <td><%= parseFloat(bid.qty).toLocaleString(undefined,{maximumFractionDigits:2}) %></td>
+                  <td>$<%= (parseFloat(bid.px)*parseFloat(bid.qty)).toLocaleString(undefined,{maximumFractionDigits:2}) %></td>
+                </tr>
+              <% }) %>
+              <% if (!orderBook.bids.length) { %>
+                <tr><td colspan="3" class="no-data">No bid data available</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ob-side">
+          <h3 class="ob-title asks-title">Asks (Sell Orders)</h3>
+          <table class="ob-table">
+            <thead><tr><th>Price (USD)</th><th>Quantity (ADA)</th><th>Total (USD)</th></tr></thead>
+            <tbody>
+              <% orderBook.asks.forEach(ask => { %>
+                <tr class="ask-row">
+                  <td class="ask-price">$<%= parseFloat(ask.px).toFixed(4) %></td>
+                  <td><%= parseFloat(ask.qty).toLocaleString(undefined,{maximumFractionDigits:2}) %></td>
+                  <td>$<%= (parseFloat(ask.px)*parseFloat(ask.qty)).toLocaleString(undefined,{maximumFractionDigits:2}) %></td>
+                </tr>
+              <% }) %>
+              <% if (!orderBook.asks.length) { %>
+                <tr><td colspan="3" class="no-data">No ask data available</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Live Tick Feed ────────────────────────────────────── -->
+  <section class="charts-section">
+    <div class="container">
+      <h2 class="section-title">Price Pulse — Live Tick Feed</h2>
+      <p class="section-sub">ADA/USD price updated every 15 seconds (up to 30 data points).</p>
+      <div class="chart-card full-width">
+        <canvas id="tickChart" height="130"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Analysis Panel ────────────────────────────────────── -->
+  <section class="analysis-section">
+    <div class="container">
+      <h2 class="section-title">Quick Analysis</h2>
+      <div class="analysis-grid">
+
+        <div class="analysis-card">
+          <h3>Spread (Order Book)</h3>
+          <%
+            const bestBid = orderBook.bids[0] ? parseFloat(orderBook.bids[0].px) : null;
+            const bestAsk = orderBook.asks[0] ? parseFloat(orderBook.asks[0].px) : null;
+            const spread    = bestBid && bestAsk ? (bestAsk - bestBid).toFixed(6) : null;
+            const spreadPct = bestBid && bestAsk ? (((bestAsk - bestBid) / bestBid) * 100).toFixed(4) : null;
+          %>
+          <% if (spread) { %>
+            <span class="big-num">$<%= spread %></span>
+            <span class="sub-num"><%= spreadPct %>% spread</span>
+          <% } else { %>
+            <span class="big-num text-muted">—</span>
+            <span class="sub-num">Order book unavailable</span>
+          <% } %>
+        </div>
+
+        <div class="analysis-card">
+          <h3>Bid / Ask Imbalance</h3>
+          <%
+            const totalBidQty = orderBook.bids.reduce((s,b) => s + parseFloat(b.qty), 0);
+            const totalAskQty = orderBook.asks.reduce((s,a) => s + parseFloat(a.qty), 0);
+            const totalQty = totalBidQty + totalAskQty;
+            const bidPct = totalQty ? ((totalBidQty / totalQty) * 100).toFixed(1) : null;
+            const askPct = totalQty ? ((totalAskQty / totalQty) * 100).toFixed(1) : null;
+          %>
+          <% if (bidPct) { %>
+            <span class="big-num bid-color"><%= bidPct %>% Bids</span>
+            <span class="big-num ask-color"><%= askPct %>% Asks</span>
+          <% } else { %>
+            <span class="big-num text-muted">—</span>
+          <% } %>
+        </div>
+
+        <div class="analysis-card">
+          <h3>Market Sentiment</h3>
+          <%
+            let sentiment = "Neutral", sentimentClass = "neutral";
+            if (bidPct && parseFloat(bidPct) > 55)      { sentiment = "Bullish"; sentimentClass = "bullish"; }
+            else if (bidPct && parseFloat(bidPct) < 45) { sentiment = "Bearish"; sentimentClass = "bearish"; }
+          %>
+          <span class="big-num sentiment-<%= sentimentClass %>"><%= sentiment %></span>
+          <span class="sub-num">Based on order book imbalance</span>
+        </div>
+
+        <div class="analysis-card">
+          <h3>24h USD Change</h3>
+          <span class="big-num <%= price.usd_24h_change >= 0 ? 'bid-color' : 'ask-color' %>">
+            <%= price.usd_24h_change >= 0 ? "+" : "" %><%= price.usd_24h_change.toFixed(2) %>%
+          </span>
+          <span class="sub-num">$<%= price.usd.toFixed(4) %> current price</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ────────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>Price data from <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> &nbsp;|&nbsp; Order book from <a href="https://api.blockchain.com/v3/exchange" target="_blank" rel="noopener">Blockchain.com Exchange</a>. Not financial advice.</p>
+      <p class="footer-small">Auto-refreshes every 15 seconds &nbsp;|&nbsp; Built with Node.js · Express · EJS · Chart.js</p>
+    </div>
+  </footer>
+
+  <!-- Server-injected data for charts -->
+  <script>
+    const initialPrice    = <%= price.usd %>;
+    const sparkLabels     = <%- sparkLabels %>;
+    const sparkPrices     = <%- sparkPrices %>;
+    const initialBidPrices = <%- bidPrices %>;
+    const initialBidQtys   = <%- bidQtys %>;
+    const initialAskPrices = <%- askPrices %>;
+    const initialAskQtys   = <%- askQtys %>;
+    const initialCumBids   = <%- cumBids %>;
+    const initialCumAsks   = <%- cumAsks %>;
+  </script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/refresh.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Error — ADA Cardano Tracker</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="logo">
+        <span class="logo-text">Cardano <span class="accent">ADA</span> Tracker</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container" style="text-align:center; padding: 60px 20px;">
+      <h1 style="font-size: 5rem; color: var(--accent); margin-bottom: 0.2rem;"><%= status %></h1>
+      <h2 style="color: var(--text-muted); font-weight: 400; margin-bottom: 2rem;"><%= message %></h2>
+      <a href="/" class="btn-back">← Back to Dashboard</a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Cardano ADA Tracker — powered by Blockchain.com Exchange API</p>
+    </div>
+  </footer>
+</body>
+</html>
